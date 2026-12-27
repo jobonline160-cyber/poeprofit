@@ -1,0 +1,65 @@
+{
+  "name": "poe-profit-tracker",
+  "productName": "PoE 2 Profit",
+  "version": "1.0.0",
+  "description": "Трекер профита Path of Exile 2: забег/механика/крафт — сколько вложил, сколько получил, итог в дивайнах",
+  "main": "main.js",
+  "author": {
+    "name": "pc-perm",
+    "email": "pc-perm@mail.ru"
+  },
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "dependencies": {
+    "chokidar": "^3.6.0"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "ru.pcperm.poe2profit",
+    "productName": "PoE 2 Profit",
+    "copyright": "© 2026 pc-perm <pc-perm@mail.ru>",
+    "asar": true,
+    "compression": "normal",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**",
+      "ui/**",
+      "build/app.ico",
+      "build/app.png",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/app.ico",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] }
+      ],
+      "artifactName": "PoE2Profit-Setup-${version}.exe",
+      "requestedExecutionLevel": "asInvoker",
+      "signAndEditExecutable": true
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "shortcutName": "PoE 2 Profit",
+      "installerIcon": "build/app.ico",
+      "uninstallerIcon": "build/app.ico",
+      "artifactName": "PoE2Profit-Setup-${version}.exe",
+      "language": "2048",
+      "uninstallDisplayName": "PoE 2 Profit",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}
