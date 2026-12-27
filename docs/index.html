@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoEProfit — трекер профита Path of Exile 2</title>
+<meta name="description" content="Бесплатная программа PoEProfit для Path of Exile 2: сама считает забеги из лога игры, ты вписываешь цифры — получаешь профит в дивайнах по каждому боссу, механике, карте и крафту. Выгрузка в Excel.">
+<meta property="og:title" content="PoEProfit — трекер профита Path of Exile 2">
+<meta property="og:description" content="Забегал боссов и не знаешь, в плюс или в минус? Программа посчитает. Бесплатно, без рекламы, всё локально.">
+<meta property="og:image" content="img/screen.png">
+<link rel="icon" href="img/logo.png">
+<style>
+  :root {
+    --bg: #0d1017; --bg2: #121826; --card: #161d2e; --line: #26314a;
+    --txt: #e8ecf6; --dim: #93a0ba; --gold: #e8b64c; --blue: #6f9bff; --green: #58c97e; --red: #e0687f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--txt);
+    font: 16px/1.6 system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  a { color: var(--blue); }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
+
+  header {
+    position: sticky; top: 0; z-index: 5;
+    background: rgba(13,16,23,.92); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav { display: flex; align-items: center; gap: 18px; height: 62px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--txt); text-decoration: none; }
+  .brand img { width: 34px; height: 34px; border-radius: 8px; }
+  .nav nav { margin-left: auto; display: flex; gap: 16px; flex-wrap: wrap; }
+  .nav nav a { color: var(--dim); text-decoration: none; font-size: 14.5px; }
+  .nav nav a:hover { color: var(--txt); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 10px; padding: 11px 18px;
+    background: var(--card); color: var(--txt); text-decoration: none; font-size: 15px;
+    transition: border-color .15s, transform .05s;
+  }
+  .btn:hover { border-color: var(--blue); }
+  .btn:active { transform: translateY(1px); }
+  .btn.gold { background: linear-gradient(180deg, #f2c55d, #d99e2b); color: #241a05; border-color: #b98a25; font-weight: 700; }
+  .btn.gold:hover { filter: brightness(1.07); }
+  .btn.big { padding: 14px 26px; font-size: 17px; border-radius: 12px; }
+
+  .hero { padding: 64px 0 34px; text-align: center; }
+  .hero h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.15; }
+  .hero h1 em { color: var(--gold); font-style: normal; }
+  .hero p.lead { max-width: 720px; margin: 16px auto 0; color: var(--dim); font-size: 18px; }
+  .cta { margin-top: 26px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .meta { margin-top: 14px; color: var(--dim); font-size: 13.5px; }
+
+  .shot { margin: 42px auto 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 24px 70px rgba(0,0,0,.55); }
+  .shot img { display: block; width: 100%; }
+
+  section { padding: 56px 0 8px; }
+  h2 { font-size: 26px; margin-bottom: 22px; }
+  h2 span { color: var(--gold); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  .card b { display: block; font-size: 16.5px; margin-bottom: 6px; }
+  .card .ico { font-size: 24px; display: block; margin-bottom: 8px; }
+  .card p { color: var(--dim); font-size: 14.5px; }
+
+  ol.steps { list-style: none; counter-reset: n; display: grid; gap: 12px; }
+  ol.steps li {
+    counter-increment: n; background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 16px 18px 16px 58px; position: relative;
+  }
+  ol.steps li::before {
+    content: counter(n); position: absolute; left: 16px; top: 14px;
+    width: 30px; height: 30px; border-radius: 50%; background: #202a41; color: var(--gold);
+    display: flex; align-items: center; justify-content: center; font-weight: 700;
+  }
+  ol.steps b { color: var(--txt); }
+  ol.steps p { color: var(--dim); font-size: 14.5px; margin-top: 3px; }
+
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; }
+  details summary { cursor: pointer; font-weight: 600; font-size: 15.5px; }
+  details p { color: var(--dim); margin-top: 8px; font-size: 14.5px; }
+  details p + p { margin-top: 8px; }
+
+  .pay { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .pay .card b { display: flex; align-items: center; gap: 8px; }
+  .pay .val {
+    margin-top: 8px; background: #0f121a; border: 1px dashed var(--line); border-radius: 8px;
+    padding: 8px 10px; font-family: Consolas, monospace; font-size: 14px; word-break: break-all; user-select: all;
+  }
+  .soon { color: var(--dim); font-size: 14px; }
+
+  .contactbox { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .mail {
+    font-size: 20px; color: var(--gold); text-decoration: none;
+    border-bottom: 1px dashed var(--gold);
+  }
+
+  footer { margin-top: 64px; border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--dim); font-size: 13.5px; }
+  footer .row { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+  footer a { color: var(--dim); }
+  .disclaimer { margin-top: 10px; font-size: 12.5px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top"><img src="img/logo.png" alt=""> PoEProfit</a>
+    <nav>
+      <a href="#how">Как работает</a>
+      <a href="#faq">Вопросы</a>
+      <a href="#support">Поддержать</a>
+      <a href="#contact">Связь</a>
+    </nav>
+    <a class="btn gold" href="#download">Скачать</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <div class="hero">
+      <h1>Сколько дивов ты реально<br><em>заработал на боссах?</em></h1>
+      <p class="lead"><b>PoEProfit</b> (программа «PoE 2 Profit») сам читает лог игры и видит все твои забеги. Ты вписываешь, сколько потратил на проходки и сколько получил с лута — программа считает профит по каждому боссу, механике, карте и крафту. В дивайнах.</p>
+      <div class="cta">
+        <a class="btn gold big" id="dlBtn" href="#download">⬇ Скачать для Windows</a>
+        <a class="btn big" href="#how">Как это работает</a>
+      </div>
+      <div class="meta">Windows 10/11 · бесплатно · без рекламы и подписок · все данные остаются у тебя</div>
+
+      <div class="shot"><img src="img/screen.png" alt="Интерфейс PoE 2 Profit: таблица верховных боссов с забегами и профитом"></div>
+    </div>
+
+    <section id="features">
+      <h2>Что умеет <span>программа</span></h2>
+      <div class="grid">
+        <div class="card"><span class="ico">📜</span><b>Сама видит забеги</b><p>Читает Client.txt — сколько раз и сколько времени ты бегал каждого босса. Ничего вручную отмечать не нужно.</p></div>
+        <div class="card"><span class="ico">💰</span><b>Цены в дивайнах</b><p>Добыча оценивается по poe.ninja. Вписал предмет — цена подставилась сама.</p></div>
+        <div class="card"><span class="ico">🧮</span><b>Профит по каждому</b><p>Отдельные вкладки: верховные боссы, механики Атласа, карты, крафт. Потратил / получил / профит, дивов в час.</p></div>
+        <div class="card"><span class="ico">📊</span><b>Excel одним кликом</b><p>Выгружай всё или выбирай: лист на каждого босса отдельно, сводки, забеги, таблицы добычи.</p></div>
+        <div class="card"><span class="ico">🔒</span><b>Ничего не отправляет</b><p>Работает локально. В интернет уходит только один запрос за ценами на poe.ninja. В игру не вмешивается.</p></div>
+        <div class="card"><span class="ico">🆓</span><b>Бесплатно и навсегда</b><p>Без рекламы, без подписок, без «премиум-функций». Открыл — пользуешься.</p></div>
+      </div>
+    </section>
+
+    <section id="how">
+      <h2>Как <span>пользоваться</span> — 3 шага</h2>
+      <ol class="steps">
+        <li><b>Установи и запусти.</b> Скачай установщик ниже, установи, запусти — программа сама найдёт лог Path of Exile 2 и покажет все забеги.</li>
+        <li><b>Впиши цифры.</b> Нажми «+ цифры» в строке босса: сколько всего потратил на вход и что выпало (по предметам или одной суммой).</li>
+        <li><b>Смотри профит.</b> Профит, дивы в час, таблица добычи — считаются сами. Кнопка «Excel» выгружает отчёт: хоть лист на каждого босса отдельно.</li>
+      </ol>
+    </section>
+
+    <section id="download">
+      <h2>Скачать <span>установщик</span></h2>
+      <div class="card" style="padding:22px">
+        <p style="margin-bottom:14px">Текущая версия: <b id="ver">1.0.0</b> · Windows 10/11 (64-bit) · ~100 МБ</p>
+        <a class="btn gold big" id="dlFile" href="#" rel="noopener">⬇ PoE2Profit-Setup-1.0.0.exe</a>
+        <p class="soon" id="dlNote" style="margin-top:12px"></p>
+      </div>
+      <details style="margin-top:14px">
+        <summary>Windows пишет «неизвестный издатель» / «Может быть опасен» — что делать?</summary>
+        <p>Это не вирус. Windows предупреждает про <b>любую</b> программу из интернета без дорогой цифровой подписи — так же ругается любой новый инструмент от инди-разработчика.</p>
+        <p>Что сделать: на синем окне SmartScreen нажми <b>«Подробнее»</b> → <b>«Выполнить в любом случае»</b>. При установке, если браузер спросит разрешение — «Да».</p>
+        <p>Проверить чистоту можешь чем угодно: код открытый, в программе нет ни загрузчиков, ни обращений куда-либо, кроме poe.ninja за ценами. Если антивирус всё же молотит файл — напиши мне на почту, разберёмся.</p>
+      </details>
+      <details>
+        <summary>Это безопасно? Не забанят ли меня?</summary>
+        <p>Программа только <b>читает текстовый лог</b> Client.txt, который сама игра пишет тебе на диск. Память игры не читает, ничего не вводит, с серверами GGG не общается. Так же работают популярные оверлеи типа Exiled Exchange. Запрещённых вещей в правилах игры для этого нет.</p>
+      </details>
+    </section>
+
+    <section id="faq">
+      <h2>Частые <span>вопросы</span></h2>
+      <details><summary>Нужно ли что-то настраивать в игре?</summary><p>Нет. Лог пишется игрой по умолчанию. Если Path of Exile 2 стоит не на диске C:, укажи путь к Client.txt в настройках (шестерёнка «Цены» → путь к логу).</p></details>
+      <details><summary>Я играю на другом персонаже / лиге</summary><p>Лига выбирается в шапке программы, цены подтягиваются для неё. Забеги считаются по всем сессиям из лога.</p></details>
+      <details><summary>Где программа хранит мои цифры?</summary><p>В папке C:\Users\ТВОЙ_ЮЗЕР\.poe-profit — обычный JSON-файл. Удалил программу — данные не улетучились, при переустановке подхватятся.</p></details>
+      <details><summary>Есть версия для macOS / Linux?</summary><p>Пока нет, только Windows. Программа простая — если будет спрос, сделаю.</p></details>
+      <details><summary>Нашёл баг / есть идея</summary><p>Пиши на почту — читаю всё. Скриншот и описание «что делал перед этим» очень помогают.</p></details>
+    </section>
+
+    <section id="support">
+      <h2>Поддержать <span>разработчика</span></h2>
+      <p style="color:var(--dim);max-width:760px;margin-bottom:18px">Программа бесплатная и такой останется. Если она сэкономила тебе время — можешь сказать спасибо деньгами: это мотивация делать новые фичи и быстрее чинить баги. Ничего обязательного.</p>
+      <div class="pay" id="payWays">
+        <div class="card">
+          <b>🎯 DonateAlerts</b>
+          <p>Разовый перевод картой, СБП или балансом — самый простой способ.</p>
+          <a class="btn" style="margin-top:10px" href="https://www.donationalerts.com/r/xxxxdonatexxxx" rel="noopener" target="_blank">Перейти →</a>
+        </div>
+        <div class="card">
+          <b>📱 СБП · ВТБ</b>
+          <p>В приложении любого банка: «Перевод по номеру телефона» → номер ниже → банк подставится сам (ВТБ).</p>
+          <div class="val" id="sbpNum">8 912 594-26-16</div>
+          <button class="btn" style="margin-top:10px" onclick="copySbp(this)">Скопировать номер</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <h2>Связь с <span>разработчиком</span></h2>
+      <div class="contactbox">
+        <a class="mail" href="mailto:pc-perm@mail.ru">✉ pc-perm@mail.ru</a>
+        <span style="color:var(--dim)">баги, идеи, вопросы — всё сюда</span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <span>© 2026 PoEProfit · pc-perm@mail.ru</span>
+      <a href="#top">Наверх ↑</a>
+    </div>
+    <p class="disclaimer">Неофициальная фанатская утилита. Path of Exile® и Path of Exile 2® — торговые марки Grinding Gear Games. Программа не связана с GGG и не вмешивается в игру. Цены — данные poe.ninja.</p>
+  </div>
+</footer>
+
+<script>
+function copySbp(btn) {
+  const t = '89125942616';
+  const done = () => { btn.textContent = 'Скопировано ✓'; setTimeout(() => btn.textContent = 'Скопировать номер', 1800); };
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, done);
+  else {
+    const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta);
+    ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); done();
+  }
+}
+// Сюда подставишь ссылку на релиз — и кнопка заработает.
+// Пока пусто — кнопка честно говорит, что файл ещё не выложен.
+const RELEASE_URL = 'https://github.com/jobonline160-cyber/poeprofit/releases/download/v1.0.0/PoE2Profit-Setup-1.0.0.exe'; // впишется автоматически при публикации (publish.cjs)
+const b = document.getElementById('dlFile');
+if (RELEASE_URL) {
+  b.href = RELEASE_URL;
+} else {
+  b.style.opacity = .55; b.style.pointerEvents = 'none';
+  document.getElementById('dlNote').textContent =
+    'Ссылка на установщик появится здесь в ближайшее время — следи за обновлениями страницы.';
+}
+</script>
+</body>
+</html>
