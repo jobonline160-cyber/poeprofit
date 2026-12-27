@@ -1,7 +1,7 @@
 // PoE 2 Profit Tracker — главный процесс.
 // Читает Client.txt (только чтение!), тянет цены с poe.ninja, хранит всё локально.
 // В игру не вмешивается: память не читает, хуков не ставит, фокус не перехватывает.
-const { app, BrowserWindow, ipcMain, dialog, Menu, Tray, nativeImage, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, Menu, Tray, nativeImage, shell, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const chokidar = requireSafe('chokidar');
@@ -160,10 +160,19 @@ function pushState() {
 // ---------- окно ----------
 function createWindow() {
   const s = store.settings();
+  // не даём окну открыться за краем экрана (после смены монитора/разрешения)
+  let wx = s.winX, wy = s.winY;
+  if (Number.isInteger(wx) && Number.isInteger(wy)) {
+    try {
+      const wa = screen.getDisplayMatching({ x: wx, y: wy, width: 200, height: 200 }).workArea;
+      wx = Math.min(Math.max(wx, wa.x), wa.x + wa.width - 300);
+      wy = Math.min(Math.max(wy, wa.y), wa.y + wa.height - 120);
+    } catch (e) { wx = undefined; wy = undefined; }
+  }
   win = new BrowserWindow({
     width: s.winW || 1280,
     height: s.winH || 860,
-    x: s.winX, y: s.winY,
+    x: wx, y: wy,
     minWidth: 940, minHeight: 600,
     title: 'PoE 2 Profit',
     icon: path.join(__dirname, 'build', 'app.ico'),
@@ -179,6 +188,7 @@ function createWindow() {
   });
   win.setMenuBarVisibility(false);
   win.loadFile(path.join(__dirname, 'ui', 'index.html'));
+  win.once('ready-to-show', () => { win.show(); win.focus(); });
   if (process.env.PROFIT_DEBUG) {
     win.webContents.on('console-message', (e, level, message, line, src) => console.log('[ui]', message));
     win.webContents.on('did-fail-load', (e, c, d) => console.log('[ui] fail', d));
@@ -197,13 +207,21 @@ function createWindow() {
 
 function createTray() {
   try {
-    const icon = nativeImage.createFromDataURL(
-      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAASUlEQVR42u3PMQEAAAgDoJnc6BpjDwfQTsLdZu42c7eZu83cbeZuM3ebudvM3WbuNnO3mbvN3G3mbjN3m7nbzN1m7jZzt5m7zdxN4g9wmQEBHR5lSgAAAABJRU5ErkJggg=='
-    );
+    // нормальная иконка из файла (старая dataURL-заглушка была невидимой в трее)
+    let icon = nativeImage.createFromPath(path.join(__dirname, 'build', 'app.ico'));
+    if (icon.isEmpty()) icon = nativeImage.createFromPath(path.join(__dirname, 'build', 'app.png'));
+    if (icon.isEmpty()) icon = nativeImage.createEmpty();
+    else icon = icon.resize({ width: 16, height: 16 });
     tray = new Tray(icon);
     tray.setToolTip('PoE 2 Profit');
+    // клик по значку в трее — показать/спрятать окно, как у обычных программ
+    tray.on('click', () => {
+      if (!win) { createWindow(); return; }
+      if (win.isVisible() && !win.isMinimized()) win.hide();
+      else { win.show(); win.focus(); }
+    });
     tray.setContextMenu(Menu.buildFromTemplate([
-      { label: 'Показать окно', click: () => { if (win) { win.show(); } else createWindow(); } },
+      { label: 'Показать окно', click: () => { if (win) { win.show(); win.focus(); } else createWindow(); } },
       { label: 'Обновить цены', click: () => refreshPrices(true) },
       { label: 'Перечитать лог', click: () => rescan() },
       { label: 'Написать разработчику', click: () => shell.openExternal('mailto:' + LINKS.mail) },
@@ -376,10 +394,15 @@ ipcMain.handle('confirm', async (e, a) => {
 });
 
 // ---------- запуск ----------
+// чтобы закреплённый ярлык на панели задач и запущенное окно были ОДНИМ значком
+if (process.platform === 'win32') app.setAppUserModelId('ru.pcperm.poe2profit');
 const got = app.requestSingleInstanceLock();
 if (!got) app.quit();
 else {
-  app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); } });
+  app.on('second-instance', () => {
+    if (!win) createWindow();
+    else { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+  });
 
   app.whenReady().then(() => {
     Menu.setApplicationMenu(null);
