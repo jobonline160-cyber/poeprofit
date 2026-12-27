@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PoE 2 Profit — трекер профита Path of Exile 2</title>
-<meta name="description" content="Бесплатная программа для Path of Exile 2: сама считает забеги из лога игры, ты вписываешь цифры — получаешь профит в дивайнах по каждому боссу, механике, карте и крафту. Выгрузка в Excel.">
-<meta property="og:title" content="PoE 2 Profit — трекер профита Path of Exile 2">
+<title>PoEProfit — трекер профита Path of Exile 2</title>
+<meta name="description" content="Бесплатная программа PoEProfit для Path of Exile 2: сама считает забеги из лога игры, ты вписываешь цифры — получаешь профит в дивайнах по каждому боссу, механике, карте и крафту. Выгрузка в Excel.">
+<meta property="og:title" content="PoEProfit — трекер профита Path of Exile 2">
 <meta property="og:description" content="Забегал боссов и не знаешь, в плюс или в минус? Программа посчитает. Бесплатно, без рекламы, всё локально.">
 <meta property="og:image" content="img/screen.png">
 <link rel="icon" href="img/logo.png">
@@ -109,7 +109,7 @@
 
 <header>
   <div class="wrap nav">
-    <a class="brand" href="#top"><img src="img/logo.png" alt=""> PoE&nbsp;2&nbsp;Profit</a>
+    <a class="brand" href="#top"><img src="img/logo.png" alt=""> PoEProfit</a>
     <nav>
       <a href="#how">Как работает</a>
       <a href="#faq">Вопросы</a>
@@ -124,7 +124,7 @@
   <div class="wrap">
     <div class="hero">
       <h1>Сколько дивов ты реально<br><em>заработал на боссах?</em></h1>
-      <p class="lead">PoE 2 Profit сама читает лог игры и видит все твои забеги. Ты вписываешь, сколько потратил на проходки и сколько получил с лута — программа считает профит по каждому боссу, механике, карте и крафту. В дивайнах.</p>
+      <p class="lead"><b>PoEProfit</b> (программа «PoE 2 Profit») сам читает лог игры и видит все твои забеги. Ты вписываешь, сколько потратил на проходки и сколько получил с лута — программа считает профит по каждому боссу, механике, карте и крафту. В дивайнах.</p>
       <div class="cta">
         <a class="btn gold big" id="dlBtn" href="#download">⬇ Скачать для Windows</a>
         <a class="btn big" href="#how">Как это работает</a>
@@ -187,8 +187,17 @@
       <h2>Поддержать <span>разработчика</span></h2>
       <p style="color:var(--dim);max-width:760px;margin-bottom:18px">Программа бесплатная и такой останется. Если она сэкономила тебе время — можешь сказать спасибо деньгами: это мотивация делать новые фичи и быстрее чинить баги. Ничего обязательного.</p>
       <div class="pay" id="payWays">
-        <div class="card"><b>🎯 DonateAlerts</b><p class="soon">Способ появится здесь в ближайшее время.</p></div>
-        <div class="card"><b>⭐ Boosty</b><p class="soon">Способ появится здесь в ближайшее время.</p></div>
+        <div class="card">
+          <b>🎯 DonateAlerts</b>
+          <p>Разовый перевод картой, СБП или балансом — самый простой способ.</p>
+          <a class="btn" style="margin-top:10px" href="https://www.donationalerts.com/r/xxxxdonatexxxx" rel="noopener" target="_blank">Перейти →</a>
+        </div>
+        <div class="card">
+          <b>📱 СБП · ВТБ</b>
+          <p>В приложении любого банка: «Перевод по номеру телефона» → номер ниже → банк подставится сам (ВТБ).</p>
+          <div class="val" id="sbpNum">8 912 594-26-16</div>
+          <button class="btn" style="margin-top:10px" onclick="copySbp(this)">Скопировать номер</button>
+        </div>
       </div>
     </section>
 
@@ -205,7 +214,7 @@
 <footer>
   <div class="wrap">
     <div class="row">
-      <span>© 2026 PoE 2 Profit · pc-perm@mail.ru</span>
+      <span>© 2026 PoEProfit · pc-perm@mail.ru</span>
       <a href="#top">Наверх ↑</a>
     </div>
     <p class="disclaimer">Неофициальная фанатская утилита. Path of Exile® и Path of Exile 2® — торговые марки Grinding Gear Games. Программа не связана с GGG и не вмешивается в игру. Цены — данные poe.ninja.</p>
@@ -213,11 +222,22 @@
 </footer>
 
 <script>
+function copySbp(btn) {
+  const t = '89125942616';
+  const done = () => { btn.textContent = 'Скопировано ✓'; setTimeout(() => btn.textContent = 'Скопировать номер', 1800); };
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, done);
+  else {
+    const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta);
+    ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); done();
+  }
+}
 // Сюда подставишь ссылку на релиз — и кнопка заработает.
 // Пока пусто — кнопка честно говорит, что файл ещё не выложен.
-const RELEASE_URL = ''; // напр. https://github.com/USERNAME/poe-profit/releases/latest/download/PoE2Profit-Setup-1.0.0.exe
-if (!RELEASE_URL) {
-  const b = document.getElementById('dlFile');
+const RELEASE_URL = ''; // впишется автоматически при публикации (publish.cjs)
+const b = document.getElementById('dlFile');
+if (RELEASE_URL) {
+  b.href = RELEASE_URL;
+} else {
   b.style.opacity = .55; b.style.pointerEvents = 'none';
   document.getElementById('dlNote').textContent =
     'Ссылка на установщик появится здесь в ближайшее время — следи за обновлениями страницы.';

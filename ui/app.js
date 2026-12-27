@@ -514,6 +514,7 @@ function openDonate() {
   };
   if (d.donationalerts) way('🎯', 'DonateAlerts', 'Разовый перевод картой, СБП или балансом. Самый простой способ.', d.donationalerts);
   if (d.boosty) way('⭐', 'Boosty', 'Подписка или разовая поддержка, как на Patreon.', d.boosty);
+  if (d.sbp && d.sbp.phone) way('📱', 'СБП · ' + (d.sbp.bank || 'банк'), 'Перевод по номеру телефона в приложении любого банка: СБП → «по номеру телефона».', '', d.sbp.phone);
   if (d.card) way('💳', 'Карта', 'Перевод на карту (СБП по номеру телефона или по номеру карты).', '', d.card);
   if (d.usdt) way('🪙', 'USDT (TRC-20)', 'Крипто-кошелёк. Отправь на адрес ниже.', '', d.usdt);
   const any = rows.length;
